@@ -1,0 +1,681 @@
+@import "tailwindcss";
+
+/* ============================================
+   Quinn — Design System
+   Duolingo-inspired vibrant, playful aesthetic
+   with bold colors and delightful interactions
+   ============================================ */
+
+:root {
+  /* ==========================================
+     Brand Colors — Duolingo-inspired vibrancy
+     ========================================== */
+  
+  /* Primary (Duolingo Green) */
+  --quinn-green: #58CC02;
+  --quinn-green-light: #7EE030;
+  --quinn-green-dark: #4CAD00;
+  --quinn-green-muted: #DDF4D3;
+  
+  /* Secondary (Sky Blue) */
+  --quinn-blue: #1CB0F6;
+  --quinn-blue-light: #4DC4FA;
+  --quinn-blue-dark: #1899D6;
+  --quinn-blue-muted: #DDF4FF;
+  
+  /* Accent (Sunshine Yellow) */
+  --quinn-yellow: #FFC800;
+  --quinn-yellow-light: #FFD633;
+  --quinn-yellow-dark: #E5B400;
+  --quinn-yellow-muted: #FFF4CC;
+  
+  /* Coral (Warm accent) */
+  --quinn-coral: #FF6B6B;
+  --quinn-coral-light: #FF8E8E;
+  --quinn-coral-dark: #E55B5B;
+  --quinn-coral-muted: #FFE5E5;
+  
+  /* Purple (Premium feel) */
+  --quinn-purple: #A560F8;
+  --quinn-purple-light: #BE8AFF;
+  --quinn-purple-dark: #8A4DD6;
+  --quinn-purple-muted: #F0E5FF;
+  
+  /* Status colors */
+  --quinn-success: #58CC02;
+  --quinn-warning: #FFC800;
+  --quinn-error: #FF4B4B;
+  --quinn-info: #1CB0F6;
+  
+  /* ==========================================
+     Light Mode (Default)
+     ========================================== */
+  --background: #FFFFFF;
+  --background-secondary: #F7F7F7;
+  --background-tertiary: #EFEFEF;
+  --foreground: #3C3C3C;
+  --foreground-secondary: #777777;
+  --foreground-muted: #AFAFAF;
+  
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-hover: #F7F7F7;
+  
+  --border: #E5E5E5;
+  --border-strong: #D1D1D1;
+  
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  --card-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.08);
+  
+  /* Primary button */
+  --btn-primary-bg: var(--quinn-green);
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-hover: var(--quinn-green-dark);
+  --btn-primary-shadow: 0 4px 0 0 #4CAD00;
+  
+  /* Secondary button */
+  --btn-secondary-bg: transparent;
+  --btn-secondary-text: var(--quinn-blue);
+  --btn-secondary-border: var(--quinn-blue);
+  --btn-secondary-hover: var(--quinn-blue-muted);
+  
+  /* Input fields */
+  --input-bg: #FFFFFF;
+  --input-border: #E5E5E5;
+  --input-border-focus: var(--quinn-blue);
+  --input-text: var(--foreground);
+  --input-placeholder: var(--foreground-muted);
+  
+  /* Fonts — using CSS vars set by next/font */
+  --font-heading: var(--font-nunito);
+  --font-body: var(--font-nunito);
+  --font-mono: var(--font-jetbrains-mono);
+  
+  /* Animation */
+  --transition-fast: 150ms;
+  --transition-normal: 200ms;
+  --transition-slow: 300ms;
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================
+   Dark Mode
+   ========================================== */
+.dark {
+  --background: #131F24;
+  --background-secondary: #1A292F;
+  --background-tertiary: #223038;
+  --foreground: #FFFFFF;
+  --foreground-secondary: #B0BEC5;
+  --foreground-muted: #607D8B;
+  
+  --surface: #1A292F;
+  --surface-elevated: #223038;
+  --surface-hover: #2A3940;
+  
+  --border: #2A3940;
+  --border-strong: #3A4A52;
+  
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  --card-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.4);
+  
+  --input-bg: #1A292F;
+  --input-border: #2A3940;
+}
+
+/* ==========================================
+   Tailwind theme inline config
+   ========================================== */
+@theme inline {
+  --color-background: var(--background);
+  --color-background-secondary: var(--background-secondary);
+  --color-background-tertiary: var(--background-tertiary);
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-foreground-muted: var(--foreground-muted);
+  
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+  
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  
+  /* Quinn brand colors */
+  --color-quinn-green: var(--quinn-green);
+  --color-quinn-green-light: var(--quinn-green-light);
+  --color-quinn-green-dark: var(--quinn-green-dark);
+  --color-quinn-green-muted: var(--quinn-green-muted);
+  
+  --color-quinn-blue: var(--quinn-blue);
+  --color-quinn-blue-light: var(--quinn-blue-light);
+  --color-quinn-blue-dark: var(--quinn-blue-dark);
+  --color-quinn-blue-muted: var(--quinn-blue-muted);
+  
+  --color-quinn-yellow: var(--quinn-yellow);
+  --color-quinn-yellow-light: var(--quinn-yellow-light);
+  --color-quinn-yellow-dark: var(--quinn-yellow-dark);
+  --color-quinn-yellow-muted: var(--quinn-yellow-muted);
+  
+  --color-quinn-coral: var(--quinn-coral);
+  --color-quinn-coral-light: var(--quinn-coral-light);
+  --color-quinn-coral-dark: var(--quinn-coral-dark);
+  --color-quinn-coral-muted: var(--quinn-coral-muted);
+  
+  --color-quinn-purple: var(--quinn-purple);
+  --color-quinn-purple-light: var(--quinn-purple-light);
+  --color-quinn-purple-dark: var(--quinn-purple-dark);
+  --color-quinn-purple-muted: var(--quinn-purple-muted);
+  
+  /* Status */
+  --color-success: var(--quinn-success);
+  --color-warning: var(--quinn-warning);
+  --color-error: var(--quinn-error);
+  --color-info: var(--quinn-info);
+  
+  /* Fonts */
+  --font-sans: var(--font-nunito);
+  --font-heading: var(--font-nunito);
+  --font-mono: var(--font-jetbrains-mono);
+  
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+}
+
+/* ==========================================
+   Base styles
+   ========================================== */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================
+   Selection styling
+   ========================================== */
+::selection {
+  background: var(--quinn-green-muted);
+  color: var(--quinn-green-dark);
+}
+
+.dark ::selection {
+  background: var(--quinn-green-dark);
+  color: white;
+}
+
+/* ==========================================
+   Focus styles (accessible)
+   ========================================== */
+:focus-visible {
+  outline: 3px solid var(--quinn-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ==========================================
+   Scrollbar styling
+   ========================================== */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--foreground-muted);
+}
+
+/* ==========================================
+   Typography helpers
+   ========================================== */
+.heading-1 {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.heading-2 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.heading-3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.heading-4 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.body-lg {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.body {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.body-sm {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.caption {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ==========================================
+   Button base styles (Duolingo-style 3D)
+   ========================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast) var(--ease-smooth);
+  user-select: none;
+  position: relative;
+}
+
+.btn:active {
+  transform: translateY(2px);
+}
+
+.btn-primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: none;
+  box-shadow: 0 4px 0 0 var(--quinn-green-dark);
+}
+
+.btn-primary:hover {
+  background: var(--quinn-green-light);
+}
+
+.btn-primary:active {
+  box-shadow: 0 2px 0 0 var(--quinn-green-dark);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--quinn-blue);
+  border: 2px solid var(--border-strong);
+  box-shadow: 0 4px 0 0 var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-hover);
+  border-color: var(--quinn-blue);
+}
+
+.btn-secondary:active {
+  box-shadow: 0 2px 0 0 var(--border-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--foreground);
+  border: none;
+  box-shadow: none;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-hover);
+}
+
+.btn-ghost:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================
+   Card styles
+   ========================================== */
+.card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  transition: all var(--transition-normal) var(--ease-smooth);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.card-elevated {
+  background: var(--surface-elevated);
+  box-shadow: var(--card-shadow);
+}
+
+/* ==========================================
+   Input styles
+   ========================================== */
+.input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--input-bg);
+  border: 2px solid var(--input-border);
+  border-radius: var(--radius-md);
+  color: var(--input-text);
+  transition: all var(--transition-fast) var(--ease-smooth);
+}
+
+.input::placeholder {
+  color: var(--input-placeholder);
+}
+
+.input:hover {
+  border-color: var(--border-strong);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--input-border-focus);
+  box-shadow: 0 0 0 3px var(--quinn-blue-muted);
+}
+
+/* ==========================================
+   Badge styles
+   ========================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.badge-green {
+  background: var(--quinn-green-muted);
+  color: var(--quinn-green-dark);
+}
+
+.badge-blue {
+  background: var(--quinn-blue-muted);
+  color: var(--quinn-blue-dark);
+}
+
+.badge-yellow {
+  background: var(--quinn-yellow-muted);
+  color: var(--quinn-yellow-dark);
+}
+
+.badge-coral {
+  background: var(--quinn-coral-muted);
+  color: var(--quinn-coral-dark);
+}
+
+.badge-purple {
+  background: var(--quinn-purple-muted);
+  color: var(--quinn-purple-dark);
+}
+
+/* ==========================================
+   Progress bar (Duolingo-style)
+   ========================================== */
+.progress-bar {
+  width: 100%;
+  height: 16px;
+  background: var(--background-tertiary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--quinn-green) 0%, var(--quinn-green-light) 100%);
+  border-radius: var(--radius-full);
+  transition: width var(--transition-slow) var(--ease-smooth);
+}
+
+/* ==========================================
+   Animations
+   ========================================== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+@keyframes confetti {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+.animate-fadeIn { animation: fadeIn var(--transition-normal) var(--ease-smooth); }
+.animate-fadeInUp { animation: fadeInUp var(--transition-normal) var(--ease-smooth); }
+.animate-fadeInDown { animation: fadeInDown var(--transition-normal) var(--ease-smooth); }
+.animate-scaleIn { animation: scaleIn var(--transition-normal) var(--ease-bounce); }
+.animate-bounce { animation: bounce 1s var(--ease-bounce) infinite; }
+.animate-pulse { animation: pulse 2s var(--ease-smooth) infinite; }
+.animate-spin { animation: spin 1s linear infinite; }
+.animate-shake { animation: shake 0.5s var(--ease-smooth); }
+.animate-float { animation: float 3s var(--ease-smooth) infinite; }
+.animate-wiggle { animation: wiggle 0.5s var(--ease-smooth); }
+
+/* Stagger animation delays */
+.stagger-1 { animation-delay: 50ms; }
+.stagger-2 { animation-delay: 100ms; }
+.stagger-3 { animation-delay: 150ms; }
+.stagger-4 { animation-delay: 200ms; }
+.stagger-5 { animation-delay: 250ms; }
+
+/* ==========================================
+   Background patterns
+   ========================================== */
+.bg-dots {
+  background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-grid {
+  background-image: 
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Gradient backgrounds */
+.bg-gradient-green {
+  background: linear-gradient(135deg, var(--quinn-green-muted) 0%, var(--background) 100%);
+}
+
+.bg-gradient-blue {
+  background: linear-gradient(135deg, var(--quinn-blue-muted) 0%, var(--background) 100%);
+}
+
+.bg-gradient-hero {
+  background: 
+    radial-gradient(ellipse at top, var(--quinn-green-muted) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom right, var(--quinn-blue-muted) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom left, var(--quinn-yellow-muted) 0%, transparent 50%),
+    var(--background);
+}
+
+.bg-gradient-playful {
+  background: linear-gradient(
+    135deg,
+    var(--quinn-green-muted) 0%,
+    var(--quinn-blue-muted) 50%,
+    var(--quinn-purple-muted) 100%
+  );
+}
+
+/* ==========================================
+   Utility classes
+   ========================================== */
+.text-gradient-green {
+  background: linear-gradient(135deg, var(--quinn-green) 0%, var(--quinn-green-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-blue {
+  background: linear-gradient(135deg, var(--quinn-blue) 0%, var(--quinn-blue-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-rainbow {
+  background: linear-gradient(90deg, var(--quinn-green), var(--quinn-blue), var(--quinn-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glow-green {
+  box-shadow: 0 0 20px rgba(88, 204, 2, 0.3);
+}
+
+.glow-blue {
+  box-shadow: 0 0 20px rgba(28, 176, 246, 0.3);
+}
+
+.glow-yellow {
+  box-shadow: 0 0 20px rgba(255, 200, 0, 0.3);
+}
+
+/* Interactive hover states */
+.hover-lift {
+  transition: transform var(--transition-fast) var(--ease-smooth);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+.hover-scale {
+  transition: transform var(--transition-fast) var(--ease-bounce);
+}
+
+.hover-scale:hover {
+  transform: scale(1.02);
+}
+
+/* ==========================================
+   Reduced motion
+   ========================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
