@@ -64,12 +64,25 @@ export default function BlueprintViewPage() {
   const blueprintId = params['id'] as string;
 
   useEffect(() => {
+    // Handle invalid ID (including "null" string)
+    if (!blueprintId || blueprintId === 'null' || blueprintId === 'undefined') {
+      router.push('/dashboard/blueprints');
+      return;
+    }
+    
     if (user && blueprintId) {
       fetchBlueprint();
     }
   }, [user, blueprintId]);
 
   async function fetchBlueprint() {
+    // Validate UUID format before querying
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(blueprintId)) {
+      router.push('/dashboard/blueprints');
+      return;
+    }
+    
     const supabase = createClient();
     const { data, error } = await supabase
       .from('blueprints')
@@ -78,7 +91,7 @@ export default function BlueprintViewPage() {
       .single();
 
     if (error || !data) {
-      router.push('/dashboard');
+      router.push('/dashboard/blueprints');
       return;
     }
 

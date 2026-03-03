@@ -1,64 +1,95 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/providers/auth-provider";
+import { createClient } from "@/lib/supabase/client";
 import {
   Plus,
   ArrowRight,
   Sparkles,
   Clock,
   Lightbulb,
-  Target,
+  Users,
+  TrendingUp,
   Palette,
   FileText,
 } from "lucide-react";
-
-type BlueprintStatus = "draft" | "in_progress" | "completed";
-
-// Placeholder data for recent blueprints
-const RECENT_BLUEPRINTS: Array<{
-  id: string;
-  name: string;
-  description: string;
-  status: BlueprintStatus;
-  currentStep: number;
-  totalSteps: number;
-  emoji: string;
-  updatedAt: string;
-}> = [
-  {
-    id: "1",
-    name: "TaskFlow Pro",
-    description: "Project management for remote teams",
-    status: "in_progress",
-    currentStep: 3,
-    totalSteps: 6,
-    emoji: "📋",
-    updatedAt: "2 hours ago",
-  },
-  {
-    id: "2",
-    name: "FitTrack AI",
-    description: "AI-powered fitness coaching app",
-    status: "draft",
-    currentStep: 1,
-    totalSteps: 6,
-    emoji: "🏋️",
-    updatedAt: "Yesterday",
-  },
-];
+import type { Blueprint } from "@/types/database";
 
 const WIZARD_STEPS = [
   { icon: Lightbulb, label: "Idea", color: "from-amber-400 to-orange-500" },
-  { icon: Target, label: "Audience", color: "from-blue-400 to-indigo-500" },
-  { icon: FileText, label: "Market", color: "from-green-400 to-emerald-500" },
+  { icon: Users, label: "Audience", color: "from-blue-400 to-indigo-500" },
+  { icon: TrendingUp, label: "Market", color: "from-green-400 to-emerald-500" },
   { icon: Sparkles, label: "Value", color: "from-purple-400 to-violet-500" },
   { icon: Palette, label: "Brand", color: "from-pink-400 to-rose-500" },
-  { icon: FileText, label: "PRD", color: "from-cyan-400 to-teal-500" },
+  { icon: FileText, label: "Blueprint", color: "from-cyan-400 to-teal-500" },
 ];
 
+// Helper to format relative time
+function formatRelativeTime(dateString: string): string {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins} minute${diffMins === 1 ? "" : "s"} ago`;
+  if (diffHours < 24) return `${diffHours} hour${diffHours === 1 ? "" : "s"} ago`;
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays < 7) return `${diffDays} days ago`;
+  return date.toLocaleDateString();
+}
+
+// Get emoji based on blueprint name/description
+function getBlueprintEmoji(name: string, description: string | null): string {
+  const text = `${name} ${description || ""}`.toLowerCase();
+  if (text.includes("fitness") || text.includes("health") || text.includes("workout")) return "🏋️";
+  if (text.includes("task") || text.includes("project") || text.includes("manage")) return "📋";
+  if (text.includes("ai") || text.includes("machine") || text.includes("learn")) return "🤖";
+  if (text.includes("food") || text.includes("recipe") || text.includes("restaurant")) return "🍔";
+  if (text.includes("music") || text.includes("audio") || text.includes("podcast")) return "🎵";
+  if (text.includes("video") || text.includes("stream") || text.includes("movie")) return "🎬";
+  if (text.includes("shop") || text.includes("commerce") || text.includes("store")) return "🛒";
+  if (text.includes("finance") || text.includes("money") || text.includes("budget")) return "💰";
+  if (text.includes("travel") || text.includes("trip") || text.includes("booking")) return "✈️";
+  if (text.includes("social") || text.includes("community") || text.includes("connect")) return "👥";
+  if (text.includes("education") || text.includes("learn") || text.includes("course")) return "📚";
+  if (text.includes("game") || text.includes("play")) return "🎮";
+  return "💡";
+}
+
 export default function DashboardPage() {
-  const { profile } = useAuth();
+  const { profile, user, isLoading: authLoading } = useAuth();
+  const [blueprints, setBlueprints] = useState<Blueprint[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Wait for auth to finish loading
+    if (authLoading) return;
+    
+    if (user) {
+      fetchBlueprints();
+    } else {
+      setLoading(false);
+    }
+  }, [user, authLoading]);
+
+  async function fetchBlueprints() {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("blueprints")
+      .select("*")
+      .order("updated_at", { ascending: false })
+      .limit(4);
+
+    if (!error && data) {
+      setBlueprints(data as Blueprint[]);
+    }
+    setLoading(false);
+  }
 
   const firstName = profile?.full_name?.split(" ")[0] || "there";
 
@@ -135,17 +166,36 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {RECENT_BLUEPRINTS.length > 0 ? (
+        {loading ? (
           <div className="grid md:grid-cols-2 gap-4">
-            {RECENT_BLUEPRINTS.map((blueprint) => (
+            {[1, 2].map((i) => (
+              <div
+                key={i}
+                className="bg-white rounded-2xl border-2 border-gray-100 p-6 animate-pulse"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-gray-200" />
+                  <div className="flex-1">
+                    <div className="h-5 bg-gray-200 rounded w-32 mb-2" />
+                    <div className="h-4 bg-gray-100 rounded w-48 mb-3" />
+                    <div className="h-2 bg-gray-100 rounded-full mb-2" />
+                    <div className="h-3 bg-gray-100 rounded w-24" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : blueprints.length > 0 ? (
+          <div className="grid md:grid-cols-2 gap-4">
+            {blueprints.map((blueprint) => (
               <Link
                 key={blueprint.id}
-                href={`/blueprint/${blueprint.id}`}
+                href={`/blueprint/new?id=${blueprint.id}`}
                 className="group bg-white rounded-2xl border-2 border-gray-100 p-6 hover:border-gray-200 hover:shadow-lg transition-all"
               >
                 <div className="flex items-start gap-4">
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gray-100 to-gray-50 flex items-center justify-center text-2xl">
-                    {blueprint.emoji}
+                    {getBlueprintEmoji(blueprint.name, blueprint.description)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
@@ -169,7 +219,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
                     <p className="text-sm text-gray-500 truncate mb-3">
-                      {blueprint.description}
+                      {blueprint.description || "No description"}
                     </p>
 
                     {/* Progress bar */}
@@ -178,9 +228,7 @@ export default function DashboardPage() {
                         <div
                           className="h-full bg-gradient-to-r from-green-400 to-emerald-500 rounded-full transition-all"
                           style={{
-                            width: `${
-                              (blueprint.currentStep / blueprint.totalSteps) * 100
-                            }%`,
+                            width: `${(blueprint.current_step / 6) * 100}%`,
                           }}
                         />
                       </div>
@@ -188,11 +236,11 @@ export default function DashboardPage() {
 
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-gray-500">
-                        Step {blueprint.currentStep} of {blueprint.totalSteps}
+                        Step {blueprint.current_step} of 6
                       </span>
                       <span className="flex items-center gap-1 text-gray-400">
                         <Clock className="w-3 h-3" />
-                        {blueprint.updatedAt}
+                        {formatRelativeTime(blueprint.updated_at)}
                       </span>
                     </div>
                   </div>

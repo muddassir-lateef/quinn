@@ -18,10 +18,9 @@
 - [x] Set up environment variables structure
 - [x] Create base layout with responsive viewport
 - [x] Configure custom fonts (distinctive, non-generic)
-- [x] Set up color palette CSS variables (Duolingo-inspired vibrant scheme)
-- [x] Install Three.js and React Three Fiber for 3D animations
-- [x] Install Framer Motion for micro-interactions
-- [x] Create reusable animation components
+- [x] Set up color palette CSS variables
+- [x] Install Framer Motion for animations
+- [x] Install Three.js and React Three Fiber (available for future use)
 
 ---
 
@@ -29,13 +28,13 @@
 
 - [x] Configure Supabase Auth with Google OAuth provider
 - [x] Create auth callback route handler
-- [x] Build sign-in page with animated 3D background
+- [x] Build sign-in page with clean UI
 - [x] Implement persistent session management
 - [x] Create auth context/provider for app-wide state
 - [x] Build user profile database schema (Supabase)
 - [x] Create protected route middleware
 - [x] Build user avatar/profile dropdown component
-- [x] Add sign-out functionality with confirmation
+- [x] Add sign-out functionality
 - [x] Implement onboarding flow for new users
 
 ---
@@ -49,45 +48,48 @@
 - [x] Create loading states with branded animations
 - [x] Build toast/notification system
 - [x] Design empty states with playful illustrations
-- [x] Create responsive mobile navigation (hamburger/drawer)
-- [x] Add keyboard shortcuts for power users (Cmd+K command palette)
+- [x] Create responsive mobile navigation (bottom nav)
+- [x] Add keyboard shortcuts (Cmd+K command palette)
 - [x] Build settings page shell
 
 ---
 
-## Phase 3: Idea Input & Discovery Module ✅
+## Phase 3: Idea Input & AI Discovery ✅
 
-- [x] Create "New Idea" wizard flow (6-step wizard)
-- [x] Build conversational AI interface for idea intake (AI Assistant component)
-- [x] Integrate Gemini 2.5 Flash for idea analysis (API route + hook)
+- [x] Create "New Blueprint" wizard flow (6-step wizard)
+- [x] Integrate Gemini 2.5 Flash for idea analysis
+- [x] Build two-phase AI architecture (Google Search grounding → JSON schema output)
 - [x] Design idea input form with smart suggestions
-- [x] Create idea summary card component
-- [x] Build idea history/saved blueprints list (/dashboard/blueprints)
-- [x] Implement auto-save draft functionality
-- [x] Add AI-powered suggestions for names, features, SWOT, value props
-- [x] Create tags/categories system for ideas
-- [x] Build idea search and filter functionality
+- [x] Create AI Assistant component for inline suggestions
+- [x] Build blueprint history/saved blueprints list (/dashboard/blueprints)
+- [x] Implement auto-save (draft on create, debounced save on data change, save on step change)
+- [x] Add AI-powered suggestions (names, SWOT, features, value props, audiences)
+- [x] Build blueprint search and filter functionality
+- [x] Deep market research with real-time Google Search
+- [x] Competitor data with funding info display
+- [x] AI Value Page Generator (value prop, features, pricing)
+- [x] Optional context fields for AI research prompts
 
 ---
 
-## Phase 4: Market Intelligence Engine
+## Phase 4: Market Intelligence Engine (Current)
 
-- [ ] Integrate web search API for competitor research
-- [ ] Build competitor analysis display
+- [x] Integrate Google Search API for competitor research (via Gemini grounding)
+- [x] Build competitor analysis display with expandable cards
+- [x] Domain availability checking API (/api/domains/check)
+- [x] Domain check hook (useDomainCheck)
+- [x] Build domain suggestions UI component in Brand step
+- [x] Build TAM/SAM/SOM calculator UI (in market analysis)
+- [x] Add export functionality for research data (JSON export)
 - [ ] Create market trends visualization (charts/graphs)
-- [ ] Integrate domain availability checking (GoDaddy/Namecheap API)
-- [ ] Build domain suggestions component
-- [ ] Create SWOT analysis generator using Gemini
 - [ ] Design competitive landscape visual map
-- [ ] Build market size estimation tool (TAM/SAM/SOM)
-- [ ] Create industry insights summary
-- [ ] Add export functionality for research data
 
 ---
 
 ## Phase 5: Brand & Identity Synthesis
 
-- [ ] Integrate Gemini 2.5 Flash Image for logo generation
+- [x] Build domain availability display in wizard
+- [ ] Integrate Gemini for logo concept generation
 - [ ] Build logo generation wizard with style options
 - [ ] Create logo preview gallery with variations
 - [ ] Build color palette generator
@@ -96,7 +98,6 @@
 - [ ] Build typography recommendations engine
 - [ ] Design brand kit preview/export page
 - [ ] Create moodboard generator
-- [ ] Build brand guidelines document generator
 - [ ] Add SVG logo download/export functionality
 
 ---
@@ -164,6 +165,17 @@
 
 ---
 
+## Backlog / Nice-to-Have
+
+- [ ] 3D animated background for sign-in page (Three.js)
+- [ ] Add tags/categories system for blueprints
+- [ ] Blueprint templates for common SaaS types
+- [ ] Collaborative editing (real-time)
+- [ ] AI chat interface for freeform ideation
+- [ ] Integration with external tools (Notion, Figma, etc.)
+
+---
+
 ## Project Manifest Schema (Output for Dexter)
 
 ```json
@@ -179,7 +191,7 @@
     "targetAudience": "string"
   },
   "marketIntelligence": {
-    "competitors": [{ "name": "", "url": "", "strengths": [], "weaknesses": [] }],
+    "competitors": [{ "name": "", "url": "", "funding": "", "strengths": [], "weaknesses": [] }],
     "marketSize": { "tam": "", "sam": "", "som": "" },
     "swotAnalysis": { "strengths": [], "weaknesses": [], "opportunities": [], "threats": [] },
     "domainSuggestions": [{ "domain": "", "available": true, "price": "" }]
@@ -215,16 +227,16 @@
 
 | Layer | Technology |
 |-------|------------|
-| Framework | Next.js 14+ (App Router) |
+| Framework | Next.js 16+ (App Router) |
 | Language | TypeScript |
 | Styling | Tailwind CSS + CSS Variables |
 | Database & Auth | Supabase |
-| AI (Text) | Gemini 2.5 Flash |
-| AI (Images) | Gemini 2.5 Flash Image |
-| 3D Animations | Three.js / React Three Fiber |
+| AI (Text) | Gemini 2.5 Flash (two-phase: grounding + structured output) |
+| AI (Images) | Gemini 2.5 Flash Image (planned) |
 | Animations | Framer Motion |
+| 3D (optional) | Three.js / React Three Fiber |
 | Icons | Lucide React |
-| Charts | Recharts or Visx |
+| Charts | Recharts (planned) |
 
 ---
 
@@ -242,11 +254,11 @@
 
 ## Design Principles
 
-1. **Playful but Professional** — Duolingo-inspired warmth with business credibility
+1. **Playful but Professional** — Warm, approachable UI with business credibility
 2. **Delightful Micro-interactions** — Every click should feel rewarding
 3. **Progressive Disclosure** — Don't overwhelm; reveal complexity gradually
-4. **Conversational UX** — Quinn talks WITH you, not AT you
-5. **Memorable 3D Elements** — Strategic Three.js for wow moments, not decoration
+4. **Conversational UX** — Quinn assists WITH you, not AT you
+5. **AI-First** — Reduce typing, maximize AI assistance
 
 ---
 

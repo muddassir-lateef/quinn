@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { createClient } from "@/lib/supabase/client";
@@ -33,9 +33,19 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("profile");
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
-    fullName: profile?.full_name || "",
-    companyName: profile?.company_name || "",
+    fullName: "",
+    companyName: "",
   });
+
+  // Sync form data when profile loads
+  useEffect(() => {
+    if (profile) {
+      setFormData({
+        fullName: profile.full_name || "",
+        companyName: profile.company_name || "",
+      });
+    }
+  }, [profile]);
 
   const handleSaveProfile = async () => {
     if (!user) return;

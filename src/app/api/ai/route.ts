@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 const GEMINI_API_KEY = process.env['GEMINI_API_KEY'];
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
-type RequestType = 'analyze_idea' | 'suggest_names' | 'generate_swot' | 'suggest_features' | 'refine_value_prop' | 'expand_idea' | 'generate_audience' | 'suggest_audience' | 'deep_market_analysis' | 'generate_value_page';
+type RequestType = 'analyze_idea' | 'suggest_names' | 'generate_swot' | 'suggest_features' | 'refine_value_prop' | 'expand_idea' | 'generate_audience' | 'suggest_audience' | 'deep_market_analysis' | 'generate_value_page' | 'generate_brand';
 
 interface GeminiRequest {
   type: RequestType;
@@ -238,6 +238,19 @@ const responseSchemas: Record<RequestType, object> = {
       marketSize: { type: 'string' },
       marketSizeValue: { type: 'string' },
       growthRate: { type: 'string' },
+      marketSizing: {
+        type: 'object',
+        properties: {
+          tam: { type: 'string' },
+          tamDescription: { type: 'string' },
+          sam: { type: 'string' },
+          samDescription: { type: 'string' },
+          som: { type: 'string' },
+          somDescription: { type: 'string' }
+        },
+        required: ['tam', 'sam', 'som'],
+        propertyOrdering: ['tam', 'tamDescription', 'sam', 'samDescription', 'som', 'somDescription']
+      },
       trends: { type: 'array', items: { type: 'string' } },
       opportunities: { type: 'array', items: { type: 'string' } },
       competitors: {
@@ -260,7 +273,7 @@ const responseSchemas: Record<RequestType, object> = {
       suggestedDifferentiators: { type: 'array', items: { type: 'string' } }
     },
     required: ['marketSize', 'trends', 'opportunities', 'competitors', 'suggestedDifferentiators'],
-    propertyOrdering: ['marketSize', 'marketSizeValue', 'growthRate', 'trends', 'opportunities', 'competitors', 'suggestedDifferentiators']
+    propertyOrdering: ['marketSize', 'marketSizeValue', 'growthRate', 'marketSizing', 'trends', 'opportunities', 'competitors', 'suggestedDifferentiators']
   },
 
   generate_value_page: {
@@ -286,6 +299,60 @@ const responseSchemas: Record<RequestType, object> = {
     },
     required: ['valueProposition', 'elevatorPitch', 'keyFeatures', 'pricing', 'pricingRationale'],
     propertyOrdering: ['valueProposition', 'elevatorPitch', 'keyFeatures', 'pricing', 'pricingRationale']
+  },
+
+  generate_brand: {
+    type: 'object',
+    properties: {
+      names: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            tagline: { type: 'string' },
+            reasoning: { type: 'string' }
+          },
+          required: ['name', 'tagline', 'reasoning'],
+          propertyOrdering: ['name', 'tagline', 'reasoning']
+        }
+      },
+      suggestedTone: { type: 'string' },
+      toneReasoning: { type: 'string' },
+      colorPalettes: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            description: { type: 'string' },
+            primary: { type: 'string' },
+            secondary: { type: 'string' },
+            accent: { type: 'string' },
+            background: { type: 'string' },
+            text: { type: 'string' }
+          },
+          required: ['name', 'description', 'primary', 'secondary', 'accent', 'background', 'text'],
+          propertyOrdering: ['name', 'description', 'primary', 'secondary', 'accent', 'background', 'text']
+        }
+      },
+      fonts: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            category: { type: 'string' },
+            description: { type: 'string' },
+            googleFontUrl: { type: 'string' }
+          },
+          required: ['name', 'category', 'description'],
+          propertyOrdering: ['name', 'category', 'description', 'googleFontUrl']
+        }
+      }
+    },
+    required: ['names', 'suggestedTone', 'colorPalettes', 'fonts'],
+    propertyOrdering: ['names', 'suggestedTone', 'toneReasoning', 'colorPalettes', 'fonts']
   }
 };
 
@@ -380,6 +447,8 @@ SEARCH FOR DETAILED INFORMATION ON:
 
 1. MARKET SIZE & GROWTH:
    - Total Addressable Market (TAM) with dollar figures
+   - Serviceable Addressable Market (SAM) - realistic segment
+   - Serviceable Obtainable Market (SOM) - what you can capture in 1-3 years
    - Market growth rate (CAGR)
    - Key market trends
 
@@ -549,7 +618,13 @@ Based on the research, provide a detailed market analysis:
    - Also provide the actual estimated TAM value if found
    - Include growth rate (CAGR) if available
 
-2. TRENDS: List 3-4 key market trends affecting this space
+2. MARKET SIZING (provide estimates):
+   - TAM (Total Addressable Market): The entire market revenue
+   - SAM (Serviceable Addressable Market): The segment you can realistically serve
+   - SOM (Serviceable Obtainable Market): What you can capture in 1-3 years
+   Include brief descriptions explaining each estimate.
+
+3. TRENDS: List 3-4 key market trends affecting this space
 
 3. OPPORTUNITIES: List 3-4 market opportunities based on gaps in current solutions
 
@@ -599,6 +674,41 @@ Generate:
 5. PRICING RATIONALE: 1-2 sentences explaining why this pricing model fits
 
 Base your recommendations on the research and what works for similar products.`;
+
+    case 'generate_brand':
+      return `You are a branding expert specializing in SaaS and tech startups. Create a comprehensive brand identity package.
+
+CONTEXT:
+Idea: ${data['idea']}
+Target audience: ${data['targetAudience'] || 'Not specified'}
+Tone preference: ${data['tone'] || 'No preference'}
+Additional notes: ${data['brandNotes'] || 'None'}
+${researchContext}
+
+Based on the product and target audience, create:
+
+1. PRODUCT NAMES: Suggest exactly 5 creative product names with taglines. Names should be:
+   - Unique and memorable
+   - Easy to spell and pronounce  
+   - Relevant to the product
+   - Domain-friendly (creative spellings ok)
+
+2. SUGGESTED TONE: One of: "professional", "friendly", "playful", "bold", "minimal"
+   Include brief reasoning for why this tone fits the audience.
+
+3. COLOR PALETTES: Provide exactly 3 different color palette options. Each palette should have:
+   - A descriptive name (e.g., "Ocean Calm", "Sunset Energy")
+   - Brief description of the mood/feeling
+   - Hex colors for: primary, secondary, accent, background, text
+   Consider psychology of colors and industry standards.
+
+4. FONTS: Suggest exactly 3 fonts that would work well. Include:
+   - Font name (use real Google Fonts)
+   - Category (sans-serif, serif, display, or mono)
+   - Brief description of why it fits
+
+5. BRAND STYLE: One of: "modern", "classic", "playful", "minimalist", "bold", "elegant"
+   Include brief description of this style choice.`;
 
     default:
       return '';

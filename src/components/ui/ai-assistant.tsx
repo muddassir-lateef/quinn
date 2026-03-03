@@ -25,29 +25,51 @@ interface AIAssistantProps {
   type: 'analyze' | 'names' | 'swot' | 'features' | 'value';
   data: Record<string, unknown>;
   onApply?: (suggestion: string, field: string) => void;
+  onSaveAnalysis?: (analysisType: string, analysisData: unknown) => void;
+  existingAnalysis?: unknown;
 }
 
-export function AIAssistant({ type, data, onApply }: AIAssistantProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+export function AIAssistant({ type, data, onApply, onSaveAnalysis, existingAnalysis }: AIAssistantProps) {
+  // Auto-expand if there's existing analysis
+  const [isExpanded, setIsExpanded] = useState(!!existingAnalysis);
   const { loading, error, analyzeIdea, suggestNames, generateSwot, suggestFeatures, refineValueProp, data: aiData, reset } = useAI();
+  
+  // Use existing analysis or newly generated data
+  const displayData = aiData ?? existingAnalysis;
 
   async function handleGenerate() {
     setIsExpanded(true);
+    let result;
     switch (type) {
       case 'analyze':
-        await analyzeIdea(data);
+        result = await analyzeIdea(data);
+        if (result && onSaveAnalysis) {
+          onSaveAnalysis('ideaAnalysis', result);
+        }
         break;
       case 'names':
-        await suggestNames(data);
+        result = await suggestNames(data);
+        if (result && onSaveAnalysis) {
+          onSaveAnalysis('nameSuggestions', result.names);
+        }
         break;
       case 'swot':
-        await generateSwot(data);
+        result = await generateSwot(data);
+        if (result && onSaveAnalysis) {
+          onSaveAnalysis('swotAnalysis', result);
+        }
         break;
       case 'features':
-        await suggestFeatures(data);
+        result = await suggestFeatures(data);
+        if (result && onSaveAnalysis) {
+          onSaveAnalysis('featureSuggestions', result);
+        }
         break;
       case 'value':
-        await refineValueProp(data);
+        result = await refineValueProp(data);
+        if (result && onSaveAnalysis) {
+          onSaveAnalysis('valuePropRefinement', result);
+        }
         break;
     }
   }
@@ -120,7 +142,7 @@ export function AIAssistant({ type, data, onApply }: AIAssistantProps) {
               <Loader2 className="w-4 h-4 animate-spin" />
               Thinking...
             </>
-          ) : aiData ? (
+          ) : displayData ? (
             <>
               <RefreshCw className="w-4 h-4" />
               Regenerate
@@ -136,7 +158,7 @@ export function AIAssistant({ type, data, onApply }: AIAssistantProps) {
 
       {/* Results */}
       <AnimatePresence>
-        {isExpanded && (aiData || loading || error) && (
+        {isExpanded && (displayData || loading || error) && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
@@ -170,8 +192,8 @@ export function AIAssistant({ type, data, onApply }: AIAssistantProps) {
                 </div>
               )}
 
-              {!loading && !error && aiData !== null && aiData !== undefined && (
-                <AIResults type={type} data={aiData} onApply={onApply} />
+              {!loading && !error && displayData !== null && displayData !== undefined && (
+                <AIResults type={type} data={displayData} onApply={onApply} />
               )}
             </div>
           </motion.div>

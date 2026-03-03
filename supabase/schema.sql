@@ -133,3 +133,45 @@ CREATE OR REPLACE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_new_user();
+
+
+-- ============================================
+-- STORAGE BUCKETS
+-- ============================================
+
+-- Create logos bucket for storing logo images
+-- Run this in SQL editor or via Supabase Dashboard > Storage
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'logos',
+  'logos',
+  true,
+  5242880, -- 5MB
+  ARRAY['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp']
+) ON CONFLICT (id) DO NOTHING;
+
+-- RLS Policies for logos bucket
+CREATE POLICY "Users can upload their own logos"
+  ON storage.objects FOR INSERT
+  WITH CHECK (
+    bucket_id = 'logos' 
+    AND auth.uid()::text = (SPLIT_PART(name, '/', 1))
+  );
+
+CREATE POLICY "Users can update their own logos"
+  ON storage.objects FOR UPDATE
+  USING (
+    bucket_id = 'logos' 
+    AND auth.uid()::text = (SPLIT_PART(name, '/', 1))
+  );
+
+CREATE POLICY "Users can delete their own logos"
+  ON storage.objects FOR DELETE
+  USING (
+    bucket_id = 'logos' 
+    AND auth.uid()::text = (SPLIT_PART(name, '/', 1))
+  );
+
+CREATE POLICY "Anyone can view logos"
+  ON storage.objects FOR SELECT
+  USING (bucket_id = 'logos');

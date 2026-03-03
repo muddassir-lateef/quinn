@@ -12,11 +12,9 @@ import {
   Clock,
   CheckCircle2,
   Sparkles,
-  MoreHorizontal,
   Edit3,
   Trash2,
   Copy,
-  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '@/components/providers/auth-provider';
 import { createClient } from '@/lib/supabase/client';
@@ -46,19 +44,24 @@ const statusConfig = {
 };
 
 export default function BlueprintsPage() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const [blueprints, setBlueprints] = useState<Blueprint[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   useEffect(() => {
+    // Wait for auth to finish loading
+    if (authLoading) return;
+    
     if (user) {
       fetchBlueprints();
+    } else {
+      // No user, stop loading
+      setLoading(false);
     }
-  }, [user]);
+  }, [user, authLoading]);
 
   async function fetchBlueprints() {
     const supabase = createClient();
@@ -97,7 +100,6 @@ export default function BlueprintsPage() {
     if (!error) {
       setBlueprints((prev) => prev.filter((bp) => bp.id !== id));
     }
-    setOpenDropdown(null);
   }
 
   async function duplicateBlueprint(blueprint: Blueprint) {
@@ -117,7 +119,6 @@ export default function BlueprintsPage() {
     if (!error && data) {
       setBlueprints((prev) => [data as Blueprint, ...prev]);
     }
-    setOpenDropdown(null);
   }
 
   if (loading) {
@@ -154,7 +155,7 @@ export default function BlueprintsPage() {
         </div>
         <Link
           href="/blueprint/new"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary-hover transition-colors shadow-md hover:shadow-lg"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold rounded-xl shadow-lg shadow-green-500/25 hover:shadow-green-500/35 transition-all hover:scale-[1.02]"
         >
           <Plus className="w-5 h-5" />
           New Blueprint
@@ -256,10 +257,6 @@ export default function BlueprintsPage() {
               <BlueprintCard
                 key={blueprint.id}
                 blueprint={blueprint}
-                isDropdownOpen={openDropdown === blueprint.id}
-                onToggleDropdown={() =>
-                  setOpenDropdown(openDropdown === blueprint.id ? null : blueprint.id)
-                }
                 onDelete={() => deleteBlueprint(blueprint.id)}
                 onDuplicate={() => duplicateBlueprint(blueprint)}
               />
@@ -273,10 +270,6 @@ export default function BlueprintsPage() {
               <BlueprintListItem
                 key={blueprint.id}
                 blueprint={blueprint}
-                isDropdownOpen={openDropdown === blueprint.id}
-                onToggleDropdown={() =>
-                  setOpenDropdown(openDropdown === blueprint.id ? null : blueprint.id)
-                }
                 onDelete={() => deleteBlueprint(blueprint.id)}
                 onDuplicate={() => duplicateBlueprint(blueprint)}
               />
@@ -290,16 +283,12 @@ export default function BlueprintsPage() {
 
 interface BlueprintItemProps {
   blueprint: Blueprint;
-  isDropdownOpen: boolean;
-  onToggleDropdown: () => void;
   onDelete: () => void;
   onDuplicate: () => void;
 }
 
 function BlueprintCard({
   blueprint,
-  isDropdownOpen,
-  onToggleDropdown,
   onDelete,
   onDuplicate,
 }: BlueprintItemProps) {
@@ -315,7 +304,7 @@ function BlueprintCard({
       transition={{ duration: 0.2 }}
       className="group relative bg-white rounded-2xl border border-gray-100 p-5 hover:border-gray-200 hover:shadow-lg transition-all"
     >
-      <Link href={`/blueprint/${blueprint.id}`} className="block">
+      <Link href={`/blueprint/new?id=${blueprint.id}`} className="block">
         {/* Status Badge */}
         <div className="flex items-center justify-between mb-3">
           <span
@@ -338,51 +327,34 @@ function BlueprintCard({
         )}
       </Link>
 
-      {/* Dropdown Menu */}
-      <div className="absolute top-4 right-4">
+      {/* Action Buttons - always visible */}
+      <div className="flex items-center gap-2 pt-3 border-t border-gray-100 mt-3">
+        <Link
+          href={`/blueprint/new?id=${blueprint.id}`}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
+        >
+          <Edit3 className="w-3.5 h-3.5" />
+          Edit
+        </Link>
         <button
           onClick={(e) => {
             e.preventDefault();
-            onToggleDropdown();
+            onDuplicate();
           }}
-          className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-gray-100 transition-all"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
         >
-          <MoreHorizontal className="w-4 h-4 text-gray-500" />
+          <Copy className="w-3.5 h-3.5" />
+          Duplicate
         </button>
-
-        <AnimatePresence>
-          {isDropdownOpen && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -5 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -5 }}
-              className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl border border-gray-100 shadow-lg py-1 z-10"
-            >
-              <Link
-                href={`/blueprint/${blueprint.id}`}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
-              >
-                <ExternalLink className="w-4 h-4" />
-                Open
-              </Link>
-              <button
-                onClick={onDuplicate}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 w-full text-left"
-              >
-                <Copy className="w-4 h-4" />
-                Duplicate
-              </button>
-              <hr className="my-1 border-gray-100" />
-              <button
-                onClick={onDelete}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 w-full text-left"
-              >
-                <Trash2 className="w-4 h-4" />
-                Delete
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            onDelete();
+          }}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors ml-auto"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
       </div>
     </motion.div>
   );
@@ -390,8 +362,6 @@ function BlueprintCard({
 
 function BlueprintListItem({
   blueprint,
-  isDropdownOpen,
-  onToggleDropdown,
   onDelete,
   onDuplicate,
 }: BlueprintItemProps) {
@@ -407,24 +377,25 @@ function BlueprintListItem({
       transition={{ duration: 0.2 }}
       className="group relative bg-white rounded-xl border border-gray-100 p-4 hover:border-gray-200 hover:shadow-md transition-all"
     >
-      <Link
-        href={`/blueprint/${blueprint.id}`}
-        className="flex items-center gap-4"
-      >
+      <div className="flex items-center gap-4">
         {/* Status Icon */}
-        <div className={`p-2.5 rounded-lg ${status.color}`}>
+        <Link
+          href={`/blueprint/new?id=${blueprint.id}`}
+          className="p-2.5 rounded-lg transition-colors hover:opacity-80"
+          style={{ backgroundColor: status.color.includes('gray') ? '#f3f4f6' : status.color.includes('blue') ? '#dbeafe' : status.color.includes('green') ? '#dcfce7' : '#f3f4f6' }}
+        >
           <StatusIcon className="w-5 h-5" />
-        </div>
+        </Link>
 
         {/* Content */}
-        <div className="flex-1 min-w-0">
+        <Link href={`/blueprint/new?id=${blueprint.id}`} className="flex-1 min-w-0">
           <h3 className="font-semibold text-gray-900 group-hover:text-primary transition-colors truncate">
             {blueprint.name}
           </h3>
           {blueprint.description && (
             <p className="text-sm text-gray-600 truncate">{blueprint.description}</p>
           )}
-        </div>
+        </Link>
 
         {/* Meta */}
         <div className="hidden sm:flex items-center gap-4 text-sm text-gray-500">
@@ -433,53 +404,31 @@ function BlueprintListItem({
           </span>
           <span>{new Date(blueprint.updated_at).toLocaleDateString()}</span>
         </div>
-      </Link>
 
-      {/* Dropdown */}
-      <div className="absolute right-4 top-1/2 -translate-y-1/2">
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            onToggleDropdown();
-          }}
-          className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-gray-100 transition-all"
-        >
-          <MoreHorizontal className="w-4 h-4 text-gray-500" />
-        </button>
-
-        <AnimatePresence>
-          {isDropdownOpen && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -5 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -5 }}
-              className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl border border-gray-100 shadow-lg py-1 z-10"
-            >
-              <Link
-                href={`/blueprint/${blueprint.id}`}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
-              >
-                <ExternalLink className="w-4 h-4" />
-                Open
-              </Link>
-              <button
-                onClick={onDuplicate}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 w-full text-left"
-              >
-                <Copy className="w-4 h-4" />
-                Duplicate
-              </button>
-              <hr className="my-1 border-gray-100" />
-              <button
-                onClick={onDelete}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 w-full text-left"
-              >
-                <Trash2 className="w-4 h-4" />
-                Delete
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Action Buttons */}
+        <div className="flex items-center gap-1">
+          <Link
+            href={`/blueprint/new?id=${blueprint.id}`}
+            className="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
+            title="Edit"
+          >
+            <Edit3 className="w-4 h-4" />
+          </Link>
+          <button
+            onClick={onDuplicate}
+            className="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
+            title="Duplicate"
+          >
+            <Copy className="w-4 h-4" />
+          </button>
+          <button
+            onClick={onDelete}
+            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            title="Delete"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </motion.div>
   );

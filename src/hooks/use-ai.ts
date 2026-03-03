@@ -12,7 +12,8 @@ type AIRequestType =
   | 'generate_audience'
   | 'suggest_audience'
   | 'deep_market_analysis'
-  | 'generate_value_page';
+  | 'generate_value_page'
+  | 'generate_brand';
 
 interface UseAIOptions {
   onSuccess?: (data: unknown) => void;
@@ -78,6 +79,7 @@ export function useAI(options: UseAIOptions = {}) {
     suggestAudience: (data: Record<string, unknown>) => generate('suggest_audience', data),
     deepMarketAnalysis: (data: Record<string, unknown>) => generate('deep_market_analysis', data),
     generateValuePage: (data: Record<string, unknown>) => generate('generate_value_page', data),
+    generateBrand: (data: Record<string, unknown>) => generate('generate_brand', data),
   };
 }
 
@@ -143,6 +145,14 @@ export interface MarketAnalysisResult {
   marketSize: string;
   marketSizeValue?: string;
   growthRate?: string;
+  marketSizing?: {
+    tam: string;
+    tamDescription?: string;
+    sam: string;
+    samDescription?: string;
+    som: string;
+    somDescription?: string;
+  };
   trends: string[];
   opportunities: string[];
   competitors: CompetitorAnalysis[];
@@ -155,4 +165,29 @@ export interface ValuePageResult {
   keyFeatures: string[];
   pricing: string;
   pricingRationale: string;
+}
+
+export interface ColorPalette {
+  name: string;
+  description: string;
+  primary: string;
+  secondary: string;
+  accent: string;
+  background: string;
+  text: string;
+}
+
+export interface FontSuggestion {
+  name: string;
+  category: string;
+  description: string;
+  googleFontUrl?: string;
+}
+
+export interface BrandIdentity {
+  names: NameSuggestion[];
+  suggestedTone: string;
+  toneReasoning?: string;
+  colorPalettes: ColorPalette[];
+  fonts: FontSuggestion[];
 }

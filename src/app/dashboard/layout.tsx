@@ -6,7 +6,6 @@ import { UserDropdown } from "@/components/ui/user-dropdown";
 import { PageTransition } from "@/components/ui/page-transition";
 import {
   LayoutDashboard,
-  Lightbulb,
   FolderOpen,
   Settings,
   Plus,
@@ -63,15 +62,6 @@ export default function DashboardLayout({
 
           {/* Right side */}
           <div className="flex items-center gap-3">
-            {/* New Blueprint button */}
-            <Link
-              href="/blueprint/new"
-              className="hidden sm:flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-green-500/25 hover:shadow-green-500/35 transition-all hover:scale-[1.02]"
-            >
-              <Plus className="w-4 h-4" />
-              New Blueprint
-            </Link>
-
             {/* Command palette trigger */}
             <button className="p-2.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors hidden md:flex items-center gap-2">
               <Command className="w-4 h-4" />
